@@ -2,38 +2,99 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp" app:cardCornerRadius="14dp"
-    app:cardBackgroundColor="#FFFFFF" app:strokeColor="#D6E4D9"
-    app:strokeWidth="1dp" app:cardElevation="2dp">
-    <LinearLayout android:orientation="vertical" android:padding="14dp"
-        android:layout_width="match_parent" android:layout_height="wrap_content">
-        <TextView android:id="@+id/seccion" android:textColor="#17623B"
-            android:textStyle="bold" android:textSize="12sp"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@+id/titulo" android:layout_marginTop="5dp"
-            android:textColor="#22382C" android:textStyle="bold"
-            android:textSize="18sp" android:layout_width="match_parent"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="14dp"
+    app:cardBackgroundColor="#FFFFFF"
+    app:strokeColor="#D6E4D9"
+    app:strokeWidth="1dp"
+    app:cardElevation="2dp">
+    <LinearLayout
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <TextView
+            android:id="@+id/seccion"
+            android:textColor="#17623B"
+            android:textStyle="bold"
+            android:textSize="12sp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content" />
-        <TextView android:id="@+id/autores" android:layout_marginTop="7dp"
-            android:textColor="#59675C" android:textSize="13sp"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@+id/fecha" android:layout_marginTop="5dp"
-            android:textColor="#59675C" android:textSize="12sp"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@+id/doi" android:layout_marginTop="4dp"
-            android:textColor="#59675C" android:textSize="12sp"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <LinearLayout android:orientation="horizontal" android:layout_marginTop="10dp"
-            android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView
+            android:id="@+id/titulo"
+            android:layout_marginTop="5dp"
+            android:textColor="#22382C"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+        <TextView
+            android:id="@+id/autores"
+            android:layout_marginTop="7dp"
+            android:textColor="#59675C"
+            android:textSize="13sp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+        <TextView
+            android:id="@+id/fecha"
+            android:layout_marginTop="5dp"
+            android:textColor="#59675C"
+            android:textSize="12sp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+        <TextView
+            android:id="@+id/doi"
+            android:layout_marginTop="4dp"
+            android:textColor="#59675C"
+            android:textSize="12sp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/pdf" android:text="PDF" android:layout_weight="1"
+                android:id="@+id/pdf"
+                android:text="PDF"
+                android:contentDescription="Abrir el artículo en PDF"
+                android:layout_weight="1"
                 style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp" android:layout_height="wrap_content" />
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/ic_pdf"
+                app:iconGravity="textStart" />
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/html" android:text="HTML" android:layout_weight="1"
+                android:id="@+id/html"
+                android:text="HTML"
+                android:contentDescription="Leer el artículo en HTML"
+                android:layout_weight="1"
                 style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp" android:layout_height="wrap_content" />
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/ic_html"
+                app:iconGravity="textStart" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/resumen"
+                android:text="Resumen IA"
+                android:contentDescription="Generar y escuchar resumen con inteligencia artificial"
+                android:layout_weight="1.3"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/ic_ai_voice"
+                app:iconGravity="textStart"
+                app:iconTint="#17623B" />
         </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="PDF: descargar/abrir · HTML: leer aquí · Resumen IA: generar y escuchar"
+            android:textColor="#59675C"
+            android:textSize="11sp"
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
