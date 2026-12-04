@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp" app:cardCornerRadius="14dp"
+    app:cardBackgroundColor="#FFFFFF" app:strokeColor="#D6E4D9"
+    app:strokeWidth="1dp" app:cardElevation="2dp">
+    <LinearLayout android:orientation="horizontal" android:padding="14dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <ImageView android:id="@+id/portada" android:layout_width="90dp"
+            android:layout_height="116dp" android:scaleType="fitCenter"
+            android:contentDescription="Portada de revista" />
+        <LinearLayout android:orientation="vertical"
+            android:layout_marginStart="14dp" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content">
+            <TextView android:id="@+id/sigla" android:textColor="#17623B"
+                android:textStyle="bold" android:textSize="13sp"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView android:id="@+id/titulo" android:layout_marginTop="5dp"
+                android:textColor="#22382C" android:textStyle="bold"
+                android:textSize="18sp" android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <TextView android:id="@+id/descripcion" android:layout_marginTop="6dp"
+                android:textColor="#59675C" android:textSize="13sp"
+                android:maxLines="2" android:ellipsize="end"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView android:text="Ver ediciones ›" android:layout_marginTop="8dp"
+                android:textColor="#17623B" android:textStyle="bold"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

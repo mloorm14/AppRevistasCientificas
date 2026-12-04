@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp" app:cardCornerRadius="14dp"
+    app:cardBackgroundColor="#FFFFFF" app:strokeColor="#D6E4D9"
+    app:strokeWidth="1dp" app:cardElevation="2dp">
+    <LinearLayout android:orientation="vertical" android:padding="14dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/seccion" android:textColor="#17623B"
+            android:textStyle="bold" android:textSize="12sp"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/titulo" android:layout_marginTop="5dp"
+            android:textColor="#22382C" android:textStyle="bold"
+            android:textSize="18sp" android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+        <TextView android:id="@+id/autores" android:layout_marginTop="7dp"
+            android:textColor="#59675C" android:textSize="13sp"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/fecha" android:layout_marginTop="5dp"
+            android:textColor="#59675C" android:textSize="12sp"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/doi" android:layout_marginTop="4dp"
+            android:textColor="#59675C" android:textSize="12sp"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <LinearLayout android:orientation="horizontal" android:layout_marginTop="10dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pdf" android:text="PDF" android:layout_weight="1"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp" android:layout_height="wrap_content" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/html" android:text="HTML" android:layout_weight="1"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
