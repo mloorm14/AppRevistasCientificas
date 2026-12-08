@@ -11,8 +11,15 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object GeminiSummary {
-    private const val ENDPOINT =
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"
+    private val MODELS = listOf(
+        "gemini-3.8-flash",
+        "gemini-4-hydrogen",
+        "gemini-3.6-flash",
+        "gemini-2.5-flash"
+    )
+
+    private fun endpointFor(model: String) =
+        "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
 
     private var queue: RequestQueue? = null
 
@@ -26,6 +33,19 @@ object GeminiSummary {
         Resumen del artículo:
         $plainAbstract
     """.trimIndent()
+
+    fun extractSummaryText(response: JSONObject): String {
+        val parts = response.optJSONArray("candidates")
+            ?.optJSONObject(0)
+            ?.optJSONObject("content")
+            ?.optJSONArray("parts") ?: return ""
+        val visible = (0 until parts.length())
+            .mapNotNull { parts.optJSONObject(it) }
+            .filter { !it.optBoolean("thought", false) }
+            .mapNotNull { it.optString("text").trim().takeIf(String::isNotBlank) }
+        if (visible.isNotEmpty()) return visible.joinToString("\n\n")
+        return parts.optJSONObject(0)?.optString("text").orEmpty().trim()
+    }
 
     fun mapHttpError(status: Int?): String = when (status) {
         400, 401, 403 -> "La API key no es válida o no tiene acceso a Gemini ($status)."
@@ -58,18 +78,33 @@ object GeminiSummary {
                 )
             )
         )
+        sendWithFallback(context, tag, apiKey, body, 0, onSuccess, onError)
+    }
+
+    private fun sendWithFallback(
+        context: Context,
+        tag: Any,
+        apiKey: String,
+        body: JSONObject,
+        modelIndex: Int,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val model = MODELS[modelIndex]
         val request = object : JsonObjectRequest(
-            Method.POST, ENDPOINT, body,
+            Method.POST, endpointFor(model), body,
             { response ->
-                val text = response.optJSONArray("candidates")
-                    ?.optJSONObject(0)?.optJSONObject("content")
-                    ?.optJSONArray("parts")?.optJSONObject(0)?.optString("text")
-                    .orEmpty().trim()
+                val text = extractSummaryText(response)
                 if (text.isBlank()) onError("La IA no devolvió un resumen.")
                 else onSuccess(text)
             },
             { error ->
-                onError(mapHttpError(error.networkResponse?.statusCode))
+                val status = error.networkResponse?.statusCode
+                if (status == 404 && modelIndex + 1 < MODELS.size) {
+                    sendWithFallback(context, tag, apiKey, body, modelIndex + 1, onSuccess, onError)
+                } else {
+                    onError(mapHttpError(status))
+                }
             }
         ) {
             override fun getHeaders() = mapOf(

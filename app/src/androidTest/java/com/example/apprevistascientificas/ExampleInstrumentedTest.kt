@@ -10,6 +10,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.apprevistascientificas.ai.ApiKeyStore
+import com.example.apprevistascientificas.ai.GeminiSummary
 import com.example.apprevistascientificas.models.Enlaces
 import com.example.apprevistascientificas.models.Issue
 import com.example.apprevistascientificas.models.Publicacion
@@ -132,5 +133,24 @@ class ExampleInstrumentedTest {
             onView(withId(R.id.encabezado)).check(matches(withText("Lectura de prueba")))
             onView(withId(R.id.web)).check(matches(isDisplayed()))
         }
+    }
+
+    @Test
+    fun geminiSummary_extraeTextoIgnorandoPensamientos() {
+        val response = JSONObject().put(
+            "candidates",
+            JSONArray().put(
+                JSONObject().put(
+                    "content",
+                    JSONObject().put(
+                        "parts",
+                        JSONArray()
+                            .put(JSONObject().put("thought", true).put("text", "Razonamiento interno"))
+                            .put(JSONObject().put("text", "• Punto 1\n• Punto 2"))
+                    )
+                )
+            )
+        )
+        assertEquals("• Punto 1\n• Punto 2", GeminiSummary.extractSummaryText(response))
     }
 }
