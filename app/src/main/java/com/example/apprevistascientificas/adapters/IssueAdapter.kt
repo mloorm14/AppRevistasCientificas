@@ -30,10 +30,12 @@ class IssueAdapter(
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val issue = datos[position]
-        holder.titulo.text = issue.titulo
+        holder.titulo.text = issue.tituloVisible
         holder.meta.text = "Vol. ${issue.volumen} · Núm. ${issue.numero} · ${issue.anio}"
-        holder.fecha.text = issue.fecha
+        holder.fecha.text = issue.fechaVisible
+        holder.fecha.visibility = if (issue.fechaVisible.isBlank()) View.GONE else View.VISIBLE
         holder.doi.text = issue.doi
+        holder.doi.visibility = if (issue.doi.isBlank()) View.GONE else View.VISIBLE
         Glide.with(holder.portada).load(issue.portada)
             .placeholder(android.R.drawable.ic_menu_gallery)
             .error(android.R.drawable.ic_menu_gallery)

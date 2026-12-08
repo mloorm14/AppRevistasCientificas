@@ -1,20 +1,23 @@
 package com.example.apprevistascientificas
 
-import android.app.AlertDialog
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.text.InputType
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.apprevistascientificas.adapters.PublicacionAdapter
 import com.example.apprevistascientificas.ai.ApiKeyStore
 import com.example.apprevistascientificas.ai.GeminiSummary
 import com.example.apprevistascientificas.api.Api
 import com.example.apprevistascientificas.models.Publicacion
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.net.URLEncoder
 import java.util.Locale
 
@@ -33,14 +36,26 @@ class PubsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             alResumir = ::resumir,
             alConfigurarApiKey = { configurarApiKey() }
         )
-        configurarLista(intent.getStringExtra("titulo") ?: "Artículos", adaptador) { cargar() }
+        val titulo = intent.getStringExtra("titulo")?.takeIf { it.isNotBlank() } ?: "Artículos"
+        configurarLista(titulo, adaptador, mostrarVolver = true) { cargar() }
         cargar()
     }
 
     override fun onInit(status: Int) {
-        vozDisponible = status == TextToSpeech.SUCCESS &&
-            (tts?.setLanguage(Locale("es", "EC")) ?: TextToSpeech.LANG_MISSING_DATA) >=
-            TextToSpeech.LANG_AVAILABLE
+        if (status != TextToSpeech.SUCCESS) {
+            vozDisponible = false
+            return
+        }
+        val candidatos = listOf(
+            Locale.forLanguageTag("es-EC"),
+            Locale.forLanguageTag("es-ES"),
+            Locale.forLanguageTag("es")
+        )
+        vozDisponible = candidatos.any { locale ->
+            val resultado = tts?.setLanguage(locale) ?: TextToSpeech.LANG_MISSING_DATA
+            resultado != TextToSpeech.LANG_MISSING_DATA &&
+                resultado != TextToSpeech.LANG_NOT_SUPPORTED
+        }
     }
 
     private fun cargar() {
@@ -74,6 +89,9 @@ class PubsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun configurarApiKey(alCompletar: ((Boolean, String) -> Unit)? = null) {
+        val dp = resources.displayMetrics.density
+        val padH = (24 * dp).toInt()
+        val padTop = (8 * dp).toInt()
         val input = EditText(this).apply {
             hint = "API key de Google AI Studio"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -85,19 +103,31 @@ class PubsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         val contenedor = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 8, 24, 0)
-            addView(input, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ))
+            setPadding(padH, padTop, padH, 0)
+            addView(
+                input,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
             addView(recordar)
         }
-        val dialogo = AlertDialog.Builder(this)
+        val builder = MaterialAlertDialogBuilder(this)
             .setTitle("Configurar resumen con IA")
             .setMessage("Pega tu propia API key de Gemini. La clave se envía a Google para generar el resumen.")
             .setView(contenedor)
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Continuar", null)
-            .create()
+
+        if (ApiKeyStore.read(this) != null) {
+            builder.setNeutralButton("Eliminar clave") { _, _ ->
+                ApiKeyStore.remove(this)
+                Toast.makeText(this, "API key eliminada", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        val dialogo = builder.create()
         dialogo.setOnShowListener {
             dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val key = input.text?.toString()?.trim().orEmpty()
@@ -106,39 +136,31 @@ class PubsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     return@setOnClickListener
                 }
                 dialogo.dismiss()
-                if (alCompletar != null) alCompletar(recordar.isChecked, key)
-                else if (recordar.isChecked) ApiKeyStore.save(this, key)
+                if (alCompletar != null) {
+                    alCompletar(recordar.isChecked, key)
+                } else {
+                    if (recordar.isChecked) ApiKeyStore.save(this, key)
+                    Toast.makeText(this, "API key configurada", Toast.LENGTH_SHORT).show()
+                }
             }
         }
         dialogo.show()
-        if (ApiKeyStore.read(this) != null) {
-            dialogo.setButton(AlertDialog.BUTTON_NEUTRAL, "Eliminar clave") { _, _ ->
-                ApiKeyStore.remove(this)
-            }
-        }
     }
 
     private fun generarResumen(publicacion: Publicacion, apiKey: String) {
-        val cargando = AlertDialog.Builder(this)
-            .setMessage("Generando resumen…")
+        val cargando = MaterialAlertDialogBuilder(this)
+            .setMessage("Generando resumen con Gemini…")
             .setCancelable(false)
             .create()
         cargando.show()
-        GeminiSummary.summarize(this, apiKey, publicacion, { resumen ->
+        GeminiSummary.summarize(this, tag, apiKey, publicacion, { resumen ->
             if (isFinishing || isDestroyed) return@summarize
             cargando.dismiss()
-            AlertDialog.Builder(this)
-                .setTitle("Resumen con IA")
-                .setMessage(resumen)
-                .setNegativeButton("Cerrar", null)
-                .setPositiveButton(if (vozDisponible) "Escuchar resumen" else "Voz no disponible") { _, _ ->
-                    if (vozDisponible) tts?.speak(resumen, TextToSpeech.QUEUE_FLUSH, null, "resumen_articulo")
-                }
-                .show()
+            mostrarResumen(resumen)
         }, { error ->
             if (isFinishing || isDestroyed) return@summarize
             cargando.dismiss()
-            AlertDialog.Builder(this)
+            MaterialAlertDialogBuilder(this)
                 .setTitle("No se pudo generar el resumen")
                 .setMessage(error)
                 .setPositiveButton("Aceptar", null)
@@ -147,8 +169,73 @@ class PubsActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         })
     }
 
+    private fun mostrarResumen(resumen: String) {
+        val builder = MaterialAlertDialogBuilder(this)
+            .setTitle("Resumen con IA")
+            .setMessage(resumen)
+            .setNegativeButton("Cerrar", null)
+
+        if (vozDisponible) {
+            builder.setPositiveButton("Escuchar resumen", null)
+        } else {
+            builder.setNeutralButton("Voz no disponible") { _, _ ->
+                Toast.makeText(
+                    this,
+                    "No hay síntesis de voz en español disponible en este dispositivo",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        val dialogo = builder.create()
+        dialogo.setOnDismissListener { tts?.stop() }
+        if (vozDisponible) {
+            dialogo.setOnShowListener {
+                val botonVoz = dialogo.getButton(AlertDialog.BUTTON_POSITIVE)
+                var leyendo = false
+                tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) {
+                        runOnUiThread {
+                            leyendo = false
+                            botonVoz.text = "Escuchar resumen"
+                        }
+                    }
+
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) {
+                        runOnUiThread {
+                            leyendo = false
+                            botonVoz.text = "Escuchar resumen"
+                        }
+                    }
+                })
+                botonVoz.setOnClickListener {
+                    if (leyendo) {
+                        tts?.stop()
+                        leyendo = false
+                        botonVoz.text = "Escuchar resumen"
+                    } else {
+                        val iniciado = tts?.speak(
+                            resumen,
+                            TextToSpeech.QUEUE_FLUSH,
+                            null,
+                            "resumen_articulo"
+                        ) == TextToSpeech.SUCCESS
+                        if (iniciado) {
+                            leyendo = true
+                            botonVoz.text = "Detener lectura"
+                        }
+                    }
+                }
+            }
+        }
+        dialogo.show()
+    }
+
     override fun onDestroy() {
         Api.cancelar(this, tag)
+        GeminiSummary.cancel(this, tag)
         tts?.stop()
         tts?.shutdown()
         super.onDestroy()

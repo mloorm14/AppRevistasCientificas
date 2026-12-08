@@ -1,25 +1,32 @@
 # Revistas Científicas UTEQ
 
-Aplicación Android en Kotlin para consultar revistas científicas publicadas por la UTEQ.
+Aplicación Android en Kotlin para consultar las revistas científicas publicadas por la Universidad Técnica Estatal de Quevedo (UTEQ), navegar por sus ediciones y artículos, leer versiones HTML dentro de la app, abrir archivos PDF y generar resúmenes en español con Gemini y lectura en voz alta.
 
-## Avance actual
+## Funcionalidades
 
-- Lista revistas desde el servicio web de revistas UTEQ.
-- Navega de una revista a sus ediciones y de una edición a sus artículos.
-- Muestra portadas, metadatos, autores y DOI cuando están disponibles.
-- Ofrece accesos etiquetados a PDF y HTML.
-- Incluye resumen en español con Gemini y lectura en voz alta.
-- Permite ingresar una API key propia de Google AI Studio. Si se elige guardarla, queda cifrada localmente con una clave del Android Keystore.
+- **Catálogo de revistas**: consulta el servicio web oficial de la UTEQ (`journals.php`) y muestra portada, sigla, nombre y descripción de cada revista.
+- **Ediciones por revista**: lista los volúmenes y números publicados (`issues.php?j_id=...`) con portada, volumen/número, año, fecha de publicación y DOI (con título alternativo automático cuando una edición no incluye título).
+- **Artículos por edición**: muestra sección, título, autores, fecha de publicación y DOI (`pubs.php?i_id=...`).
+- **Lectura PDF y HTML**:
+  - **PDF**: abre el enlace seguro (`https://revistas.uteq.edu.ec`) en el navegador o visor externo del dispositivo.
+  - **HTML**: abre el artículo dentro de la aplicación mediante `HtmlActivity` (`WebView` con JavaScript deshabilitado, zoom táctil e indicador de carga).
+- **Resumen con IA y lectura en voz alta**:
+  - Genera resúmenes en español en cuatro puntos usando Gemini (`gemini-3.8-flash`) a partir del título y resumen oficial del artículo.
+  - Permite reproducir y detener la lectura en voz alta con `TextToSpeech` en español.
+  - Permite configurar, actualizar o eliminar una API key propia de Google AI Studio (manteniendo una pulsación larga sobre **Resumen IA** o al iniciar el resumen); si se elige guardarla, se cifra localmente con AES-GCM usando una clave del Android Keystore.
 
-## Pendiente para terminar
+## Capturas de pantalla
 
-- Ejecutar y revisar las pantallas en un emulador que funcione correctamente. La compilación de `app:assembleDebug` terminó correctamente, pero la inspección de la interfaz del emulador se atascó.
-- Probar la navegación revista → edición → artículo y los enlaces PDF/HTML.
-- Probar el resumen con una API key válida y la lectura en voz alta.
-- Tomar capturas reales de la app en ejecución y guardarlas en `img/`.
-- Añadir esas capturas aquí, por ejemplo: `![Lista de revistas](img/revistas.png)`.
-- Revisar el resultado final de acuerdo con la diapositiva de la actividad.
+| Revistas científicas | Ediciones de la revista | Artículos de la edición |
+| :---: | :---: | :---: |
+| ![Lista de revistas](img/revistas.png) | ![Lista de ediciones](img/ediciones.png) | ![Lista de artículos](img/articulos.png) |
 
-## Capturas
+| Lectura HTML integrada | Configuración de Resumen IA |
+| :---: | :---: |
+| ![Lectura HTML](img/articulo_html.png) | ![Configuración de Resumen IA](img/resumen_ia.png) |
 
-Pendientes: añadir capturas reales después de validar la aplicación en un emulador funcional.
+## Pruebas y verificación
+
+- Compilación `debug` y `release` con R8 (`./gradlew app:assembleRelease`).
+- Pruebas unitarias (`./gradlew app:testDebugUnitTest`): construcción de prompts y mapeo de errores HTTP de Gemini.
+- Pruebas instrumentadas en emulador (`./gradlew app:connectedDebugAndroidTest`): validación de enlaces HTTPS de UTEQ, normalización de modelos JSON, cifrado/descifrado con `ApiKeyStore` en Android Keystore y lanzamiento de pantallas (`MainActivity`, `HtmlActivity`).

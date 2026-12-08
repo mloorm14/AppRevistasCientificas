@@ -19,10 +19,14 @@ class IssuesActivity : AppCompatActivity() {
         adaptador = IssueAdapter(datos) { issue ->
             startActivity(Intent(this, PubsActivity::class.java).apply {
                 putExtra("issue_id", issue.id)
-                putExtra("titulo", issue.titulo)
+                putExtra("titulo", issue.tituloVisible)
             })
         }
-        configurarLista(intent.getStringExtra("titulo") ?: "Ediciones", adaptador) { cargar() }
+        configurarLista(
+            intent.getStringExtra("titulo") ?: "Ediciones",
+            adaptador,
+            mostrarVolver = true
+        ) { cargar() }
         cargar()
     }
 
